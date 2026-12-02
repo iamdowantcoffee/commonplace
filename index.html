@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Commonplace</title>
+
+  <!-- iOS Home Screen Full-Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Commonplace" />
+  <meta name="theme-color" content="#161412" />
+
+  <!-- Material Design 3 (Beer CSS) + Editorial Typography -->
+  <link href="https://cdn.jsdelivr.net/npm/beercss@3.7.10/dist/cdn/beer.min.css" rel="stylesheet" />
+  <script type="module" src="https://cdn.jsdelivr.net/npm/beercss@3.7.10/dist/cdn/beer.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Roboto:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+      --bg-warm: #161412;
+      --card-warm: #201d1a;
+      --border-warm: #36302a;
+      --accent-warm: #d4b895;
+      --accent-ink: #1e1812;
+      --text-primary: #efeae2;
+      --text-muted: #a69d91;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--bg-warm);
+      color: var(--text-primary);
+      padding-top: var(--safe-top);
+      padding-bottom: calc(28px + var(--safe-bottom));
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .serif {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    /* Top Minimal Bar */
+    header.top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-warm);
+      background: var(--bg-warm);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .sync-ok { background: #6ab070; }
+    .sync-busy { background: #e0b252; }
+    .sync-err { background: #d96b66; }
+
+    /* Screen Container */
+    .screen {
+      display: none;
+      flex: 1;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 18px;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Landing Screen */
+    .landing-hero {
+      margin-top: 18px;
+      margin-bottom: 28px;
+    }
+
+    .landing-date {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-warm);
+      margin-bottom: 8px;
+    }
+
+    .landing-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 2.1rem;
+      font-weight: 400;
+      line-height: 1.2;
+      margin: 0 0 8px 0;
+      color: var(--text-primary);
+    }
+
+    .landing-sub {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .nav-card {
+      background: var(--card-warm);
+      border: 1px solid var(--border-warm);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      width: 100%;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .nav-card:active {
+      transform: scale(0.99);
+      border-color: var(--accent-warm);
+    }
+
+    .nav-icon-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(212, 184, 149, 0.14);
+      color: var(--accent-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-card-title {
+      font-size: 1.08rem;
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .nav-card-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .browse-link-wrap {
+      margin-top: auto;
+      padding-top: 24px;
+      text-align: center;
+    }
+
+    .browse-subtle-btn {
+      background: transparent;
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Record Section */
+    .journal-textarea {
+      width: 100%;
+      min-height: 190px;
+      background: var(--card-warm);
+      border: 1px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 16px;
+      color: var(--text-primary);
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.18rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .journal-textarea:focus,
+    .journal-input:focus {
+      border-color: var(--accent-warm);
+    }
+
+    .journal-input {
+      width: 100%;
+      background: var(--card-warm);
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: var(--text-primary);
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 16px 0 6px 2px;
+    }
+
+    .btn-accent {
+      background: var(--accent-warm);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: 14px;
+      padding: 13px 22px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      background: var(--card-warm);
+      color: var(--text-primary);
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Meditate Section */
+    .meditate-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .meditate-card {
+      background: var(--card-warm);
+      border: 1px solid var(--border-warm);
+      border-radius: 22px;
+      padding: 28px 24px;
+      position: relative;
+    }
+
+    .meditate-rule {
+      width: 36px;
+      height: 2px;
+      background: var(--accent-warm);
+      opacity: 0.7;
+      margin-bottom: 18px;
+    }
+
+    .meditate-quote {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.42rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .meditate-source {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-warm);
+      font-size: 0.9rem;
+      color: var(--accent-warm);
+    }
+
+    .meditate-date {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .meditate-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Browse All List */
+    .archive-card {
+      background: var(--card-warm);
+      border: 1px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .archive-text {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.08rem;
+      line-height: 1.48;
+      margin: 0 0 10px 0;
+      white-space: pre-wrap;
+    }
+
+    .archive-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    dialog.modal,
+    dialog.bottom {
+      background: var(--card-warm);
+      color: var(--text-primary);
+      border: 1px solid var(--border-warm);
+      max-width: 600px;
+      width: 100%;
+    }
+
+    dialog.bottom {
+      margin: 0;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px calc(20px + var(--safe-bottom)) 18px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: calc(24px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-warm);
+      color: var(--accent-ink);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="dark">
+
+  <!-- Top Header -->
+  <header class="top-bar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button id="homeBackBtn" class="btn-ghost" style="display:none; padding: 7px 12px;" onclick="goHome()">
+        <i>arrow_back</i>
+        <span>Home</span>
+      </button>
+      <div class="sync-pill">
+        <span id="syncDot" class="sync-dot sync-ok"></span>
+        <span id="syncStatus">Ready</span>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:4px;">
+      <button class="circle transparent" onclick="syncFromSheet()" title="Refresh">
+        <i>refresh</i>
+      </button>
+      <button class="circle transparent" onclick="openSettings()" title="Connection Settings">
+        <i>settings</i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 1. LANDING SCREEN -->
+  <section id="screenHome" class="screen active">
+    <div class="landing-hero">
+      <div id="todayLabel" class="landing-date"></div>
+      <h1 class="landing-title">Commonplace</h1>
+      <p class="landing-sub">A quiet place to capture realizations and return to them one thought at a time.</p>
+    </div>
+
+    <button class="nav-card" onclick="showScreen('record')">
+      <div class="nav-icon-wrap">
+        <i>edit_note</i>
+      </div>
+      <div>
+        <div class="nav-card-title">Record a Thought</div>
+        <div class="nav-card-desc">Write down an epiphany or insight with an optional source.</div>
+      </div>
+    </button>
+
+    <button class="nav-card" onclick="openMeditate()">
+      <div class="nav-icon-wrap">
+        <i>auto_awesome</i>
+      </div>
+      <div>
+        <div class="nav-card-title">Meditate on a Thought</div>
+        <div class="nav-card-desc">Draw one collected reflection at random to sit with.</div>
+      </div>
+    </button>
+
+    <div class="browse-link-wrap">
+      <button class="browse-subtle-btn" onclick="showScreen('browse')">
+        <i>menu_book</i>
+        <span>Browse All (<span id="totalCount">0</span>)</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. RECORD SECTION -->
+  <section id="screenRecord" class="screen">
+    <h2 class="serif" style="font-weight:400; font-size:1.65rem; margin: 4px 0 4px 0;">Record a Thought</h2>
+    <p style="color:var(--text-muted); font-size:0.88rem; margin: 0 0 12px 0;">
+      Capture it while it's clear. It will be timestamped automatically.
+    </p>
+
+    <label class="field-label" for="newThoughtInput">The realization or thought</label>
+    <textarea id="newThoughtInput" class="journal-textarea" placeholder="Write your thought here..."></textarea>
+
+    <label class="field-label" for="newSourceInput">Source or context (optional)</label>
+    <input id="newSourceInput" type="text" class="journal-input" placeholder="e.g. Morning walk, conversation, book, sermon..." />
+
+    <div style="display:flex; gap:10px; margin-top:22px;">
+      <button class="btn-ghost" style="flex:1;" onclick="goHome()">Cancel</button>
+      <button class="btn-accent" style="flex:2;" onclick="createEntry()">
+        <i>check</i>
+        <span>Save Reflection</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. MEDITATE SECTION -->
+  <section id="screenMeditate" class="screen">
+    <div class="meditate-stage">
+      <div id="meditateCardContainer"></div>
+
+      <div class="meditate-controls">
+        <button class="btn-ghost" style="flex:1;" onclick="goHome()">
+          <i>home</i>
+          <span>Home</span>
+        </button>
+        <button class="btn-accent" style="flex:2;" onclick="drawRandomEntry()">
+          <i>refresh</i>
+          <span>Draw Another</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BROWSE ALL SECTION -->
+  <section id="screenBrowse" class="screen">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <h2 class="serif" style="font-weight:400; font-size:1.6rem; margin:0;">All Reflections</h2>
+      <button class="btn-accent" style="padding: 8px 14px; font-size:0.85rem;" onclick="showScreen('record')">
+        <i>add</i>
+        <span>New</span>
+      </button>
+    </div>
+
+    <input id="searchInput" type="text" class="journal-input" placeholder="Search thoughts or sources..." oninput="renderBrowse()" style="margin-bottom:14px;" />
+
+    <div id="browseList"></div>
+  </section>
+
+  <!-- Edit / Delete Modal -->
+  <dialog id="editDialog" class="bottom">
+    <h5 class="serif" style="font-weight:400; font-size:1.4rem; margin:0 0 12px 0;">Edit Reflection</h5>
+    <input type="hidden" id="editEntryId" />
+
+    <label class="field-label" for="editThoughtInput" style="margin-top:4px;">Thought</label>
+    <textarea id="editThoughtInput" class="journal-textarea" style="min-height:140px;"></textarea>
+
+    <label class="field-label" for="editSourceInput">Source (optional)</label>
+    <input id="editSourceInput" type="text" class="journal-input" />
+
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:20px;">
+      <button type="button" class="btn-ghost" style="color:#e57373; border-color:#5c2b29;" onclick="deleteEntry()">
+        <i>delete</i>
+        <span>Delete</span>
+      </button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-ghost" onclick="closeDialog('editDialog')">Cancel</button>
+        <button type="button" class="btn-accent" onclick="saveEdit()">Save</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Google Sheet Connection Settings Modal -->
+  <dialog id="settingsDialog" class="modal" style="padding:20px; border-radius:20px;">
+    <h5 style="margin-top:0;">Google Sheet Connection</h5>
+    <p style="font-size:0.86rem; color:var(--text-muted);">
+      Connect this app to your separate Reflections Google Sheet Apps Script URL and passphrase.
+    </p>
+
+    <label class="field-label" for="apiUrlInput">Apps Script Web App URL</label>
+    <input type="url" id="apiUrlInput" class="journal-input" placeholder="https://script.google.com/macros/s/.../exec" />
+
+    <label class="field-label" for="apiTokenInput">Secret Passphrase</label>
+    <input type="password" id="apiTokenInput" class="journal-input" placeholder="Your secret token" />
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:20px;">
+      <button class="btn-ghost" onclick="closeDialog('settingsDialog')">Close</button>
+      <button class="btn-accent" onclick="saveSettings()">Save & Sync</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast-banner"></div>
+
+  <script>
+    // --- State (Completely isolated storage keys from your Tasks app) ---
+    let entries = JSON.parse(localStorage.getItem("cp_entries_cache") || "[]");
+    let recentShownIds = JSON.parse(localStorage.getItem("cp_recent_ids") || "[]");
+    let currentMeditateId = null;
+
+    // Set subtle editorial date on landing screen
+    document.getElementById("todayLabel").textContent = new Date().toLocaleDateString([], {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+
+    // Dynamic warm journal Home Screen icon & Manifest
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#26211D"/><rect x="136" y="104" width="240" height="304" rx="24" fill="none" stroke="#D4B895" stroke-width="24"/><line x1="184" y1="184" x2="328" y2="184" stroke="#D4B895" stroke-width="20" stroke-linecap="round"/><line x1="184" y1="244" x2="328" y2="244" stroke="#D4B895" stroke-width="20" stroke-linecap="round"/><line x1="184" y1="304" x2="276" y2="304" stroke="#D4B895" stroke-width="20" stroke-linecap="round"/></svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
+
+      const appleIcon = document.createElement("link");
+      appleIcon.rel = "apple-touch-icon";
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: "Commonplace",
+        short_name: "Commonplace",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#161412",
+        theme_color: "#161412",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    })();
+
+    function getConfig() {
+      return {
+        url: localStorage.getItem("cp_api_url") || "",
+        token: localStorage.getItem("cp_api_token") || ""
+      };
+    }
+
+    function setSyncState(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncStatus");
+      dot.className = "sync-dot " + (state === "busy" ? "sync-busy" : state === "err" ? "sync-err" : "sync-ok");
+      label.textContent = text;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function saveCache() {
+      localStorage.setItem("cp_entries_cache", JSON.stringify(entries));
+      document.getElementById("totalCount").textContent = entries.length;
+    }
+
+    // --- Navigation ---
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const map = {
+        home: "screenHome",
+        record: "screenRecord",
+        meditate: "screenMeditate",
+        browse: "screenBrowse"
+      };
+      document.getElementById(map[name]).classList.add("active");
+      document.getElementById("homeBackBtn").style.display = name === "home" ? "none" : "inline-flex";
+
+      if (name === "record") {
+        setTimeout(() => document.getElementById("newThoughtInput").focus(), 100);
+      } else if (name === "browse") {
+        renderBrowse();
+      }
+    }
+
+    function goHome() {
+      document.getElementById("totalCount").textContent = entries.length;
+      showScreen("home");
+    }
+
+    // --- API Sync ---
+    async function syncFromSheet() {
+      const { url, token } = getConfig();
+      if (!url || !token) {
+        setSyncState("err", "Not connected — tap gear");
+        return;
+      }
+
+      setSyncState("busy", "Syncing...");
+      try {
+        const res = await fetch(`${url}?token=${encodeURIComponent(token)}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Sync failed");
+        entries = data.entries;
+        saveCache();
+        setSyncState("ok", `Synced · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+        if (document.getElementById("screenBrowse").classList.contains("active")) {
+          renderBrowse();
+        }
+      } catch (err) {
+        setSyncState("err", `Offline / Error`);
+      }
+    }
+
+    async function postToSheet(payload) {
+      const { url, token } = getConfig();
+      if (!url || !token) return;
+      setSyncState("busy", "Saving...");
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...payload, token })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Save failed");
+        setSyncState("ok", `Saved · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+      } catch (err) {
+        setSyncState("err", "Sync error");
+      }
+    }
+
+    // --- Record New Entry ---
+    function createEntry() {
+      const thought = document.getElementById("newThoughtInput").value.trim();
+      if (!thought) return;
+
+      const source = document.getElementById("newSourceInput").value.trim();
+      const entry = {
+        id: crypto.randomUUID(),
+        thought,
+        source,
+        createdAt: new Date().toISOString()
+      };
+
+      entries.unshift(entry);
+      saveCache();
+
+      document.getElementById("newThoughtInput").value = "";
+      document.getElementById("newSourceInput").value = "";
+
+      postToSheet({ action: "create", entry });
+      showToast("Reflection saved");
+      goHome();
+    }
+
+    // --- Meditate Random Draw (Anti-Repeat) ---
+    function openMeditate() {
+      showScreen("meditate");
+      drawRandomEntry();
+    }
+
+    function drawRandomEntry() {
+      const container = document.getElementById("meditateCardContainer");
+
+      if (entries.length === 0) {
+        container.innerHTML = `
+          <div class="meditate-card" style="text-align:center; padding: 36px 24px;">
+            <p class="serif" style="font-size:1.25rem; margin:0 0 10px 0;">No thoughts recorded yet.</p>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin:0 0 18px 0;">
+              Add your first realization to begin meditating on your entries.
+            </p>
+            <button class="btn-accent" onclick="showScreen('record')">Record a Thought</button>
+          </div>`;
+        return;
+      }
+
+      // Filter out recently shown IDs so draws cycle cleanly without immediate repeats
+      const maxHistory = Math.max(1, Math.min(entries.length - 1, Math.floor(entries.length * 0.6)));
+      let pool = entries.filter(e => e.id !== currentMeditateId && !recentShownIds.includes(e.id));
+
+      if (pool.length === 0) {
+        pool = entries.filter(e => e.id !== currentMeditateId);
+        recentShownIds = [];
+      }
+      if (pool.length === 0) {
+        pool = entries;
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      currentMeditateId = chosen.id;
+
+      recentShownIds.push(chosen.id);
+      if (recentShownIds.length > maxHistory) {
+        recentShownIds = recentShownIds.slice(-maxHistory);
+      }
+      localStorage.setItem("cp_recent_ids", JSON.stringify(recentShownIds));
+
+      container.innerHTML = `
+        <article class="meditate-card">
+          <div class="meditate-rule"></div>
+          <p class="meditate-quote">${escapeHtml(chosen.thought)}</p>
+          ${chosen.source ? `<div class="meditate-source">— ${escapeHtml(chosen.source)}</div>` : ""}
+          <div class="meditate-date">Recorded ${formatDate(chosen.createdAt)}</div>
+        </article>
+      `;
+    }
+
+    // --- Browse, Edit & Delete ---
+    function renderBrowse() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sorted = [...entries].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      const filtered = q
+        ? sorted.filter(e =>
+            e.thought.toLowerCase().includes(q) ||
+            (e.source && e.source.toLowerCase().includes(q))
+          )
+        : sorted;
+
+      const listEl = document.getElementById("browseList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:32px 0;">No matching reflections found.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(e => `
+        <article class="archive-card">
+          <p class="archive-text">${escapeHtml(e.thought)}</p>
+          <div class="archive-footer">
+            <div>
+              ${e.source ? `<span style="color:var(--accent-warm);">${escapeHtml(e.source)}</span> · ` : ""}
+              <span>${formatDate(e.createdAt)}</span>
+            </div>
+            <button class="btn-ghost" style="padding:5px 10px; font-size:0.78rem;" onclick="openEdit('${e.id}')">
+              <i>edit</i>
+              <span>Edit</span>
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openEdit(id) {
+      const item = entries.find(e => e.id === id);
+      if (!item) return;
+      document.getElementById("editEntryId").value = item.id;
+      document.getElementById("editThoughtInput").value = item.thought;
+      document.getElementById("editSourceInput").value = item.source || "";
+      document.getElementById("editDialog").showModal();
+    }
+
+    function saveEdit() {
+      const id = document.getElementById("editEntryId").value;
+      const thought = document.getElementById("editThoughtInput").value.trim();
+      if (!thought) return;
+      const source = document.getElementById("editSourceInput").value.trim();
+
+      const item = entries.find(e => e.id === id);
+      if (item) {
+        item.thought = thought;
+        item.source = source;
+        saveCache();
+        renderBrowse();
+        closeDialog("editDialog");
+        postToSheet({ action: "update", id, thought, source });
+        showToast("Updated");
+      }
+    }
+
+    function deleteEntry() {
+      const id = document.getElementById("editEntryId").value;
+      if (!id) return;
+      entries = entries.filter(e => e.id !== id);
+      recentShownIds = recentShownIds.filter(rid => rid !== id);
+      saveCache();
+      renderBrowse();
+      closeDialog("editDialog");
+      postToSheet({ action: "delete", id });
+      showToast("Deleted");
+    }
+
+    // --- Settings & Helpers ---
+    function openSettings() {
+      const { url, token } = getConfig();
+      document.getElementById("apiUrlInput").value = url;
+      document.getElementById("apiTokenInput").value = token;
+      document.getElementById("settingsDialog").showModal();
+    }
+
+    function saveSettings() {
+      localStorage.setItem("cp_api_url", document.getElementById("apiUrlInput").value.trim());
+      localStorage.setItem("cp_api_token", document.getElementById("apiTokenInput").value.trim());
+      closeDialog("settingsDialog");
+      syncFromSheet();
+    }
+
+    function closeDialog(id) {
+      document.getElementById(id).close();
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Boot
+    saveCache();
+    if (!getConfig().url) {
+      openSettings();
+    } else {
+      syncFromSheet();
+    }
+  </script>
+</body>
+</html>
